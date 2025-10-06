@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV - Thème Moderne</title>
+  <link rel="stylesheet" href="Cv1.css">
+  <link rel="icon" href="Images/Logo.webp">
+</head>
+<body>
+
+  <div class="cv-container">
+    
+    <!-- Header Section -->
+    <header class="cv-header">
+      <div class="profile-photo" id="profilePhoto">
+        <!-- Photo will be inserted by JavaScript -->
+      </div>
+      <div class="header-info">
+        <h1 class="name" id="fullName"></h1>
+        <p class="job-title" id="jobTitle"></p>
+        <div class="contact-info" id="contactInfo">
+          <!-- Contact info will be inserted by JavaScript -->
+        </div>
+      </div>
+    </header>
+
+    <!-- About Section -->
+    <section class="cv-section" id="aboutSection">
+      <h2 class="section-title">À Propos</h2>
+      <p class="about-text" id="aboutText"></p>
+    </section>
+
+    <!-- Experience Section -->
+    <section class="cv-section" id="experienceSection">
+      <h2 class="section-title">Expérience Professionnelle</h2>
+      <div id="experienceContainer"></div>
+    </section>
+
+    <!-- Education Section -->
+    <section class="cv-section" id="educationSection">
+      <h2 class="section-title">Formation</h2>
+      <div id="educationContainer"></div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="cv-section" id="skillsSection">
+      <h2 class="section-title">Compétences Techniques</h2>
+      <div class="skills-container" id="skillsContainer"></div>
+    </section>
+
+    <!-- Soft Skills Section -->
+    <section class="cv-section" id="softSkillsSection">
+      <h2 class="section-title">Soft Skills</h2>
+      <div class="skills-container" id="softSkillsContainer"></div>
+    </section>
+
+    <!-- Languages Section -->
+    <section class="cv-section" id="languagesSection">
+      <h2 class="section-title">Langues</h2>
+      <div class="languages-container" id="languagesContainer"></div>
+    </section>
+
+    <!-- Footer Actions -->
+    <div class="cv-actions">
+      <button class="btn-action" onclick="window.print()">📄 Télécharger PDF</button>
+      <button class="btn-action secondary" onclick="window.location.href='Input.html'">✏️ Modifier</button>
+      <button class="btn-action secondary" onclick="window.location.href='Home.html'">🏠 Accueil</button>
+    </div>
+
+  </div>
+
+  <!-- Added JavaScript to populate CV from localStorage -->
+  <script>
+    // Load CV data from localStorage
+    const cvData = JSON.parse(localStorage.getItem('cvData'));
+
+    if (!cvData) {
+      alert('Aucune donnée de CV trouvée. Veuillez remplir le formulaire.');
+      window.location.href = 'Input.html';
+    } else {
+      populateCV(cvData);
+    }
+
+    function populateCV(data) {
+      // Profile Photo
+      const profilePhoto = document.getElementById('profilePhoto');
+      if (data.photo) {
+        profilePhoto.innerHTML = `<img src="${data.photo}" alt="Photo de profil">`;
+      } else {
+        profilePhoto.innerHTML = `<div class="placeholder-avatar">${data.prenom.charAt(0)}${data.nom.charAt(0)}</div>`;
+      }
+
+      // Full Name
+      document.getElementById('fullName').textContent = `${data.prenom} ${data.nom}`;
+
+      // Contact Info
+      const contactInfo = document.getElementById('contactInfo');
+      contactInfo.innerHTML = `
+        <span class="contact-item">📧 ${data.email}</span>
+        <span class="contact-item">📱 ${data.telephone}</span>
+        <span class="contact-item">📍 ${data.ville}</span>
+        <span class="contact-item">🎂 ${data.dateNaissance}</span>
+      `;
+
+      // About/Resume
+      document.getElementById('aboutText').textContent = data.resume;
+
+      // Experiences
+      const experienceContainer = document.getElementById('experienceContainer');
+      if (data.experiences && data.experiences.length > 0) {
+        data.experiences.forEach(exp => {
+          const expDiv = document.createElement('div');
+          expDiv.className = 'experience-item';
+          expDiv.innerHTML = `
+            <div class="item-header">
+              <div>
+                <h3 class="item-title">${exp.poste}</h3>
+                <p class="item-company">${exp.entreprise}</p>
+              </div>
+              <span class="item-date">${exp.debut} - ${exp.fin}</span>
+            </div>
+            <p class="item-description">${exp.description}</p>
+          `;
+          experienceContainer.appendChild(expDiv);
+        });
+      } else {
+        document.getElementById('experienceSection').style.display = 'none';
+      }
+
+      // Education/Formations
+      const educationContainer = document.getElementById('educationContainer');
+      if (data.formations && data.formations.length > 0) {
+        data.formations.forEach(formation => {
+          const eduDiv = document.createElement('div');
+          eduDiv.className = 'education-item';
+          eduDiv.innerHTML = `
+            <div class="item-header">
+              <div>
+                <h3 class="item-title">${formation.diplome}</h3>
+                <p class="item-company">${formation.etablissement}</p>
+              </div>
+              <span class="item-date">${formation.debut} - ${formation.fin}</span>
+            </div>
+            <p class="item-description">${formation.description}</p>
+          `;
+          educationContainer.appendChild(eduDiv);
+        });
+      } else {
+        document.getElementById('educationSection').style.display = 'none';
+      }
+
+      // Technical Skills
+      const skillsContainer = document.getElementById('skillsContainer');
+      if (data.competences) {
+        const skills = data.competences.split(',').map(s => s.trim()).filter(s => s);
+        skills.forEach(skill => {
+          const skillTag = document.createElement('span');
+          skillTag.className = 'skill-tag';
+          skillTag.textContent = skill;
+          skillsContainer.appendChild(skillTag);
+        });
+      } else {
+        document.getElementById('skillsSection').style.display = 'none';
+      }
+
+      // Soft Skills
+      const softSkillsContainer = document.getElementById('softSkillsContainer');
+      if (data.softSkills) {
+        const softSkills = data.softSkills.split(',').map(s => s.trim()).filter(s => s);
+        softSkills.forEach(skill => {
+          const skillTag = document.createElement('span');
+          skillTag.className = 'skill-tag soft';
+          skillTag.textContent = skill;
+          softSkillsContainer.appendChild(skillTag);
+        });
+      } else {
+        document.getElementById('softSkillsSection').style.display = 'none';
+      }
+
+      // Languages
+      const languagesContainer = document.getElementById('languagesContainer');
+      if (data.langues && data.langues.length > 0) {
+        const levelWidths = {
+          'debutant': '40%',
+          'intermediaire': '60%',
+          'avance': '80%',
+          'courant': '90%',
+          'natif': '100%'
+        };
+
+        const levelTexts = {
+          'debutant': 'Débutant',
+          'intermediaire': 'Intermédiaire',
+          'avance': 'Avancé',
+          'courant': 'Courant',
+          'natif': 'Natif'
+        };
+
+        data.langues.forEach(lang => {
+          const langDiv = document.createElement('div');
+          langDiv.className = 'language-item';
+          langDiv.innerHTML = `
+            <span class="language-name">${lang.langue}</span>
+            <div class="language-level">
+              <div class="level-bar" style="width: ${levelWidths[lang.niveau] || '50%'}"></div>
+            </div>
+            <span class="level-text">${levelTexts[lang.niveau] || lang.niveau}</span>
+          `;
+          languagesContainer.appendChild(langDiv);
+        });
+      } else {
+        document.getElementById('languagesSection').style.display = 'none';
+      }
+    }
+  </script>
+
+</body>
+</html>
